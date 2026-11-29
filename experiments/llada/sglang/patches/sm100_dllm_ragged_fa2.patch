@@ -1,0 +1,26 @@
+SGLang 0.5.22 on SM100 (B200): keep a diffusion LLM's ragged prefill on FlashInfer's FA2 kernel.
+
+On SM100 the FlashInfer backend gives its ragged prefill wrapper the CUTLASS FMHA kernel for head dims 64, 128 and
+192x128. That kernel's tile schedule is precomputed on the host when the wrapper is planned
+(HostPrecomputedTileScheduler). A diffusion LLM's DLLM_EXTEND step runs inside the full decode CUDA graph, so the
+schedule captured for one batch is replayed for another: LLaDA2.x-mini serves one request, and the first batch of two
+or more dies with "an illegal memory access" (a GPU core dump names
+cutlass::fmha::kernel::Sm100FmhaFwdKernelTmaWarpspecialized<VariableLength, ..., HostPrecomputedTileScheduler>,
+Warp Illegal Address). The backend already keeps FA2 under piecewise prefill graphs for the same class of problem.
+FA2 is what the same server runs on SM120 (RTX PRO 6000), and a dLLM's ragged part is one block (32 tokens) a request.
+
+Apply in the image's checkout: git -C /sgl-workspace/sglang apply <this file>
+
+--- a/python/sglang/srt/layers/attention/flashinfer_backend.py
++++ b/python/sglang/srt/layers/attention/flashinfer_backend.py
+@@ -493,6 +493,10 @@
+             if (
+                 head_dims in cutlass_supported_head_dims
+                 and not check_cuda_graph_backend(Phase.PREFILL, Backend.TC_PIECEWISE)
++                # A dLLM's DLLM_EXTEND runs in the decode CUDA graph: the CUTLASS
++                # kernel's host-precomputed tile schedule would be replayed for
++                # other batches (illegal memory access from the second request on).
++                and not self.is_dllm_model
+             ):
+                 fmha_backend = "cutlass"
+         self.prefill_wrapper_ragged = BatchPrefillWithRaggedKVCacheWrapper(

@@ -1,0 +1,3 @@
+#!/bin/bash
+# stand-in: no waiting in a dry run of a lane script
+exit 0

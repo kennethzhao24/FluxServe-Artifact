@@ -1,0 +1,18 @@
+flux-kernel/python/flash_attn/cute: FA4 (flash-attention's CuTe DSL interface) as FluxServe runs it on SM120, vendored 2026-11-02 from
+$FS/fa4_overlay/sm120_fp8_w (identical files; dp-scheduler dev_note 50). License: BSD-3-Clause (LICENSE.flash-attention).
+Import name kept (flash_attn.cute, a namespace package): flux-kernel/python before site-packages shadows the image's flash-attn-4.
+Its provenance, as recorded with the overlay:
+
+sm120_fp8_w (2026-11-01; dp-scheduler dev_note 42.6): sm120_fp8 below plus one change in flash_attn/cute/flash_fwd.py: an
+unsplit call with a local window starts its KV loop at the window's first block (n_block_min) instead of block 0, as the
+split path already did; the blocks left of the window were walked and masked out. flash-attention PR #2954 (d9e28e4,
+open, mergeable) makes the same change upstream ('Skip KV blocks left of the window'). Non-local calls are unchanged.
+Used by Diffusion-Gemma's sliding layers (lane GFA4=1, m8/fused/inside_ov9.sh); LLaDA and Nemotron keep sm120_fp8.
+
+flash_attn.cute for FP8 KV on SM120 (FluxServe-research `attention` branch, dev_note 31; user: "那就把1和2做了再说吧"): the tree of
+flash-attention PR #2980 (open; joeyearsley/flash-attention, branch sm120-fp8-forward, head 4be17b0702e1c7c43340392903b292db3ac20b6d,
+"[CuTe, SM120] Add FP8 paged KV forward with SplitKV"), i.e. upstream FA4 1fc0221 (= the image's e9515d5 + 9 commits, all
+SM100 or interface, the SM80/SM120 kernel files unchanged) + E4M3 forward attention on SM120 (mma.sync m16n8k32, BF16 output,
+per-(batch, KV head) Q/K/V descales), SplitKV for BF16 and FP8, and FP8 paged KV adapted from PR #2348. Copied unchanged.
+Used only when FluxServe's KV cache is FP8 (--kv-cache-dtype fp8_e4m3): then every attention call of the FA4 path is FP8;
+the BF16 path keeps fa4_overlay/sm120_splitkv. GPU check: KT2 (m7/kernels/fa4_fp8_check.py).

@@ -1,0 +1,63 @@
+{
+ "canvas": 256,
+ "geometry": [
+  16,
+  8,
+  256,
+  1024
+ ],
+ "gpu": "NVIDIA RTX PRO 6000 Blackwell Server Edition",
+ "decode": [
+  [
+   1,
+   "flashinfer",
+   1
+  ],
+  [
+   2,
+   "fa4",
+   1
+  ]
+ ],
+ "prefill": [
+  [
+   1,
+   "fa4",
+   1
+  ]
+ ],
+ "source": "m8/gfa4/fa4_dispatch_bench.py on the idle GPU 0 of v572-213 (job 3672267's node), 2026-11-02 11:01, log m8/gfa4/dispatch_1101.log (dp-scheduler dev_note 49)",
+ "rule": "per row count the least mean time over prefixes 256, 512, 1,024 (decode) or over the shapes of that size (prefill), among variants whose output passes",
+ "measured": {
+  "decode_mean_us_256_1024": {
+   "1": [
+    38.3,
+    38.9
+   ],
+   "2": [
+    67.8,
+    39.7
+   ],
+   "8": [
+    149.7,
+    106.7
+   ],
+   "16": [
+    294.0,
+    230.6
+   ],
+   "32": [
+    554.2,
+    476.9
+   ],
+   "64": [
+    1084.3,
+    950.8
+   ]
+  },
+  "columns": [
+   "flashinfer",
+   "fa4"
+  ]
+ }
+}

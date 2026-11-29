@@ -1,0 +1,3 @@
+#!/bin/bash
+# stand-in: the health check succeeds at once
+exit 0

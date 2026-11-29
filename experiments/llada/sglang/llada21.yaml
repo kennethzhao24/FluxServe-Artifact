@@ -1,0 +1,6 @@
+# LLaDA2.1-mini on SGLang's JointThreshold decoder in the model card's speed mode, as FluxServe runs it: blocks of 32,
+# threshold 0.5, editing threshold 0.0, at most 16 steps after the block's last mask.
+block_size: 32
+threshold: 0.5
+edit_threshold: 0.0
+max_post_edit_steps: 16

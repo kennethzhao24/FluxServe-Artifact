@@ -1,0 +1,5 @@
+C1 run m7/c1/run_3701064, entry llada22_b32_r1024_f256_native_dwp_q2l2_mt_fp4w4a4_kv8_fv_fi8a_st8192_nolog_mx22CCo0, commit 472db54, B_f 256; written 2026-11-09 21:47 by m8/c1/c1_inputs.sh
+delta.txt: 0.245 ms a row-forward, step_const.txt's full decode plans without a prefill (was 0.257, all full plans: delta.txt.all_full_plans); written 2026-11-09 22:08 for the user's "那就换成纯decode的时间的δ"
+arr_heavy/pois_L1x1.5cW.npy: 4000 requests (seed 302's draw at 1.5 C; the first 2,000 are the earlier file, kept as .n2000); written 2026-11-09 22:08 by m8/main/pois4000.py
+arr_sweep/: Poisson at 0.5, 0.75, 0.9, 1.0, 1.1, 1.25, 1.5, 1.75, 2.0 x C, 4000 requests, one draw of gaps (seed 302) scaled; W2 linked; written 2026-11-09 22:34 by m8/main/sweep_arrivals.py
+arr_sweep/bgpt_w1_L1.5cW.npy: BurstGPT window 1, its first 25 min thinned to 0.9 x min(C, 2.87), compressed to C and scaled by 0.9 / 1.5 (mean 1.5 C): 3875 arrivals over 1.9 min; written 2026-11-09 22:53 by m8/main/w1_arrivals.py

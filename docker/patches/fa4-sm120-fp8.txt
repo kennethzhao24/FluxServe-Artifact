@@ -1,0 +1,11 @@
+FP8 KV on SM120 (--kv-cache-dtype fp8_e4m3; FluxServe-research branch `attention`, develop_doc/dev_note.md Section 31) needs
+the flash_attn.cute tree of flash-attention PR #2980 (https://github.com/Dao-AILab/flash-attention/pull/2980; branch
+joeyearsley/flash-attention:sm120-fp8-forward, head 4be17b0702e1c7c43340392903b292db3ac20b6d, "[CuTe, SM120] Add FP8 paged KV
+forward with SplitKV"): upstream FA4 1fc0221 (= the image's FLASH_ATTN_COMMIT e9515d5 + 9 commits, the SM80/SM120 kernel files
+unchanged) + E4M3 forward attention on SM120 (mma.sync m16n8k32, BF16 output, optional per-(batch, KV head) descales),
+SplitKV for BF16 and FP8, and FP8 paged KV adapted from PR #2348.
+
+It is not applied as a patch: its tree takes paged KV on SM120 only in FP8, so the BF16 paged path keeps
+fa4-sm120-paged-kv.patch (+ fa4-sm120-split-kv.patch). Put that commit's flash_attn/cute directory, unchanged, in a directory
+of its own (<dir>/flash_attn/cute) and that directory first on PYTHONPATH for servers started with --kv-cache-dtype
+fp8_e4m3. The LLaDA FA4 runner refuses the option unless the FA4 it imports says FlashAttentionForwardSm120.supports_fp8.

@@ -1,0 +1,103 @@
+{
+  "_about": "Scheduler inputs measured on one RTX PRO 6000 (sm_120) at commit 472db54 with the engine settings of docs/guides/scheduler.md. capacity_rps: C, requests per second a burst of 1,000 prompts at t = 0 is served at. delta_ms: --policy-boost-step-ms. prefill_cost: --policy-prefill-cost a,b. context_cost: --policy-context-cost. Another GPU or engine setting needs its own values.",
+  "LLaDA2.0-mini": {
+    "profile": "profile_llada20_b32.npz",
+    "mask_profile": "profile_llada20_b32_mask.npz",
+    "workloads": {
+      "chat": {
+        "capacity_rps": 14.815,
+        "delta_ms": 0.202
+      },
+      "reasoning": {
+        "capacity_rps": 22.876,
+        "delta_ms": 0.206
+      },
+      "mixed": {
+        "capacity_rps": 17.255,
+        "delta_ms": 0.204
+      }
+    },
+    "prefill_cost": "0.006415,0.000189",
+    "context_cost": 0.00606
+  },
+  "LLaDA2.1-mini": {
+    "profile": "profile_llada21_b32s.npz",
+    "mask_profile": "profile_llada21_b32s_mask.npz",
+    "workloads": {
+      "chat": {
+        "capacity_rps": 21.034,
+        "delta_ms": 0.234
+      },
+      "reasoning": {
+        "capacity_rps": 42.891,
+        "delta_ms": 0.244
+      },
+      "mixed": {
+        "capacity_rps": 27.628,
+        "delta_ms": 0.238
+      }
+    },
+    "prefill_cost": "0.006316,0.000194",
+    "context_cost": 0.00622
+  },
+  "LLaDA2.2-mini": {
+    "profile": "profile_llada22_b32.npz",
+    "mask_profile": "profile_llada22_b32_mask.npz",
+    "workloads": {
+      "chat": {
+        "capacity_rps": 17.201,
+        "delta_ms": 0.243
+      },
+      "reasoning": {
+        "capacity_rps": 38.876,
+        "delta_ms": 0.253
+      },
+      "mixed": {
+        "capacity_rps": 22.988,
+        "delta_ms": 0.245
+      }
+    },
+    "prefill_cost": "0.006394,0.000199",
+    "context_cost": 0.00637
+  },
+  "Diffusion-Gemma 26B-A4B": {
+    "profile": "profile_gemma_c2k_fi8.npz",
+    "mask_profile": "profile_gemma_c2k_fi8_mask.npz",
+    "workloads": {
+      "chat": {
+        "capacity_rps": 4.747,
+        "delta_ms": 5.523
+      },
+      "reasoning": {
+        "capacity_rps": 8.804,
+        "delta_ms": 5.488
+      },
+      "mixed": {
+        "capacity_rps": 5.79,
+        "delta_ms": 5.527
+      }
+    },
+    "prefill_cost": "0.017254,0.000504",
+    "context_cost": 0.12901
+  },
+  "Nemotron-Labs-Diffusion-8B": {
+    "profile": "profile_nemotron8.npz",
+    "mask_profile": "profile_nemotron8_mask.npz",
+    "workloads": {
+      "chat": {
+        "capacity_rps": 1.395,
+        "delta_ms": 1.545
+      },
+      "reasoning": {
+        "capacity_rps": 2.505,
+        "delta_ms": 1.527
+      },
+      "mixed": {
+        "capacity_rps": 1.585,
+        "delta_ms": 1.563
+      }
+    },
+    "prefill_cost": "0.041981,0.000805",
+    "context_cost": 0.02575
+  }
+}

@@ -1,0 +1,126 @@
+{
+ "_about": "The request scheduler's time inputs measured on HiPerGator on 2026-11-19 with experiments/vllm/capacity.sbatch (measure_capacity.py, fit_scheduler_inputs.py; experiments/vllm/ReadMe.md, Section 5.4). delta_ms: --policy-boost-step-ms, the mean of the runs. prefill_cost: --policy-prefill-cost a,b, the pair of the run with the best fit (a and b are a pair: do not read b alone). context_cost: --policy-context-cost, the joint fit of the context phase. capacity_rps_gsm8k: C on GSM8K prompts only (Diffusion-Gemma with thinking); another workload has another C. Each belongs to the GPU and the engine named; runs lists every job's own values.",
+ "Diffusion-Gemma 26B-A4B, B200": {
+  "engine": "configs/flux_fcfs_gemma_b200.sh's defaults (W4A4 experts on the CUTLASS MoE, the fused commit, --fused-ops all, decode graphs at every row count, FA4 sliding layers, FA4 MLA, mixed graphs; BF16 KV)",
+  "R": 128,
+  "B_f": 32,
+  "block": 256,
+  "config": "configs/flux_fs_gemma_b200.sh",
+  "profile": "profile_gemma_c2k_fi8.npz",
+  "mask_profile": "profile_gemma_c2k_fi8_mask.npz",
+  "delta_ms": 2.782,
+  "prefill_cost": "0.007844,0.000115",
+  "context_cost": 0.0509,
+  "capacity_rps_gsm8k": 9.12,
+  "runs": {
+   "52020571": {
+    "delta_ms": 2.775,
+    "capacity_rps": 9.248,
+    "prefill_cost": "0.008477,0.000050",
+    "note": "ladder to 20,370 tokens"
+   },
+   "52021211": {
+    "delta_ms": 2.799,
+    "capacity_rps": 9.048,
+    "prefill_cost": "0.008322,0.000096",
+    "r2": 0.9962
+   },
+   "52021805": {
+    "delta_ms": 2.781,
+    "capacity_rps": 9.061,
+    "prefill_cost": "0.006341,0.000318",
+    "r2": 0.9009,
+    "note": "the noisiest ladder; context lengths to 24,000 gave too few rows together"
+   },
+   "52023070": {
+    "delta_ms": 2.771,
+    "capacity_rps": 9.111,
+    "prefill_cost": "0.007844,0.000115",
+    "r2": 0.9987,
+    "context_cost": 0.05092,
+    "context_r2": 0.9721,
+    "context_cost_full_plans": 0.04731
+   }
+  }
+ },
+ "Nemotron-Labs-Diffusion-14B, B200": {
+  "engine": "configs/flux_fcfs_nemotron.sh (FP8 KV, decode graphs at every row count, --fused-ops qkv,norms, the masked head; BF16 linear layers)",
+  "R": 1024,
+  "B_f": 64,
+  "block": 32,
+  "config": null,
+  "profile": null,
+  "note": "no profile of this model in the repository: FS cannot run on it until its 614 calibration requests are traced",
+  "delta_ms": 0.732,
+  "prefill_cost": "0.020098,0.000658",
+  "context_cost": 0.0309,
+  "capacity_rps_gsm8k": 10.41,
+  "runs": {
+   "52020572": {
+    "delta_ms": 0.731,
+    "capacity_rps": 10.446,
+    "prefill_cost": "0.019800,0.001081",
+    "note": "ladder to 5,147 tokens"
+   },
+   "52021212": {
+    "delta_ms": 0.731,
+    "capacity_rps": 10.42,
+    "prefill_cost": "0.020333,0.000527",
+    "r2": 0.9973
+   },
+   "52021806": {
+    "delta_ms": 0.734,
+    "capacity_rps": 10.372,
+    "prefill_cost": "0.020098,0.000658",
+    "r2": 0.998,
+    "context_cost": 0.0309,
+    "context_r2": 0.9362
+   }
+  }
+ },
+ "Nemotron-Labs-Diffusion-8B, RTX PRO 6000": {
+  "engine": "configs/flux_fcfs_nemotron.sh with FI8=auto: the paper's Nemotron-8B engine",
+  "R": 1024,
+  "B_f": 32,
+  "block": 32,
+  "config": "configs/flux_fs_nemotron.sh (which carries flux-scheduler/profiles/costs.json's values, not these)",
+  "profile": "profile_nemotron8.npz",
+  "mask_profile": "profile_nemotron8_mask.npz",
+  "delta_ms": 1.549,
+  "prefill_cost": "0.044743,0.000077",
+  "context_cost": 0.0623,
+  "capacity_rps_gsm8k": 3.7,
+  "shipped": {
+   "delta_ms": {
+    "chat": 1.545,
+    "reasoning": 1.527,
+    "mixed": 1.563
+   },
+   "prefill_cost": "0.041981,0.000805",
+   "context_cost": 0.02575
+  },
+  "runs": {
+   "52020570": {
+    "delta_ms": 1.532,
+    "capacity_rps": 3.742,
+    "prefill_cost": "0.042970,0.000760",
+    "note": "ladder to 5,147 tokens"
+   },
+   "52021210": {
+    "delta_ms": 1.56,
+    "capacity_rps": 3.68,
+    "prefill_cost": "0.044743,0.000077",
+    "r2": 0.9987
+   },
+   "52021804": {
+    "delta_ms": 1.556,
+    "capacity_rps": 3.69,
+    "prefill_cost": "0.042304,0.001127",
+    "r2": 0.9831,
+    "context_cost": 0.06233,
+    "context_r2": 0.9598,
+    "context_cost_full_plans": 0.05328
+   }
+  }
+ }
+}

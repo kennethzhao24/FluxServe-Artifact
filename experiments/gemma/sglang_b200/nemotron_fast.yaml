@@ -1,0 +1,6 @@
+# Nemotron-Labs-Diffusion on SGLang's NemotronFastDiffuser (sglang_gemma_b200.sh MODEL=nemotron), at FluxServe's
+# settings (experiments/vllm/configs/flux_fcfs_nemotron.sh): blocks of 32 (the checkpoint's block_size) and confidence
+# threshold 0.9; a block commits its highest-confidence position and every one at or above the threshold each step.
+# The algorithm decodes greedily and refuses any request that does not set temperature 0 (top_k 1).
+block_size: 32
+threshold: 0.9

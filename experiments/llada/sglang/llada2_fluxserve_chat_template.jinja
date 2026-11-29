@@ -1,0 +1,14 @@
+{#- A chat as FluxServe's server renders it for LLaDA2.0 and LLaDA2.1 (render_openai_messages in
+    python/fluxserve/backend/entrypoints/prompt_utils.py): SYSTEM / HUMAN / ASSISTANT roles, any other role as HUMAN,
+    no default system prompt, and the assistant's turn opened at the end. -#}
+{%- for message in messages -%}
+{%- set role = message['role'] | upper -%}
+{%- if role == 'SYSTEM' -%}
+<role>SYSTEM</role>{{ message['content'] }}<|role_end|>
+{%- elif role == 'ASSISTANT' -%}
+<role>ASSISTANT</role>{{ message['content'] }}<|role_end|>
+{%- else -%}
+<role>HUMAN</role>{{ message['content'] }}<|role_end|>
+{%- endif -%}
+{%- endfor -%}
+<role>ASSISTANT</role>

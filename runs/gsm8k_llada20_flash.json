@@ -1,0 +1,11 @@
+{
+ "url": "http://127.0.0.1:8001/v1/chat/completions",
+ "n": 1319,
+ "correct": 1250,
+ "accuracy": 0.9477,
+ "failed": 0,
+ "wall_s": 86.2,
+ "mean_output_tokens": 0.0,
+ "concurrency": 256,
+ "extra": {}
+}

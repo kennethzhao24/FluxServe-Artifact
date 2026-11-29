@@ -1,0 +1,7 @@
+The schedules of the three cells, from the main experiments' C (flux-scheduler/profiles/costs.json: chat 4.747,
+reasoning 8.804, mixed 5.79) by experiments/gemma/schedules.py; chat's and reasoning's files equal
+experiments/m8/w4/in/<cell>_gemma_w3/arr_sweep/ byte for byte, mixed's light run its arr_light. This checkout's capacity
+runs on one RTX PRO 6000 (2026-11-20, jobs 52095963-65, configs/flux_gemma.sh ARM=cap, CAP_SEED=1) measured C 4.802 /
+8.769 / 5.892 (+1.2%, -0.4%, +1.8%) and delta 5.530 / 5.459 / 5.438 ms (main: 5.523 / 5.488 / 5.527): within the 3% of
+rule (v2), so the main experiments' schedules, delta and costs are kept. Their fits' prefill cost 0.01667,0.000524
+(chat; main 0.017254,0.000504) and context cost 0.137-0.161 (main 0.12901, measured another way) are recorded here only.

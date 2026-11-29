@@ -1,0 +1,16 @@
+# Diffusion-Gemma 26B-A4B on SGLang's Gemma4Renoise decoder with the checkpoint's generation_config.json (snapshot
+# f7f5b7f5), the values FluxServe's engine and vLLM read: 48 steps, entropy bound 0.1, temperatures 0.8 -> 0.4 over
+# the steps (t_max at the first), confidence threshold 0.005 (mean token entropy), stability 1 (the argmax canvas
+# equal to the previous step's). The same file as experiments/gemma/sglang/gemma_ckpt.yaml of the RTX PRO 6000 runs;
+# sglang_gemma_b200.sh reads it (DLLM_CONFIG). The seed is SGLang's own: one renoise seed for every request, since
+# Gemma4Renoise refuses a request's sampling seed (vLLM draws its noise from the device's generator instead).
+max_denoising_steps: 48
+seed: 1234
+sampler_config:
+  entropy_bound: 0.1
+temperature_schedule:
+  t_min: 0.4
+  t_max: 0.8
+stopping_config:
+  confidence_threshold: 0.005
+  stability_threshold: 1

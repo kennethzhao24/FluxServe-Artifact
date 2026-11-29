@@ -1,0 +1,4 @@
+#!/bin/bash
+# stand-in: run the command without a new session
+"$@" &
+wait

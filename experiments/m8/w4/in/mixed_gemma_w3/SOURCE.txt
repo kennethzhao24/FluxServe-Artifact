@@ -1,0 +1,4 @@
+C1 run m7/c1/run_3701064, entry gemma_b256_r128_f32_paged_native_dwp_q2l2_gf_mt_ml32768_gp_np1088_pr_fp4w4a4_kv8_foall_mbc_tk64_fi8a_gf8_st8192_nolog_mxgCCo0, commit 472db54, B_f 32; written 2026-11-09 21:47 by m8/c1/c1_inputs.sh
+delta.txt: 5.527 ms a row-forward, step_const.txt's full decode plans without a prefill (was 5.746, all full plans: delta.txt.all_full_plans); written 2026-11-09 22:08 for the user's "那就换成纯decode的时间的δ"
+arr_sweep/: Poisson at 0.5, 0.75, 0.9, 1.0, 1.1, 1.25, 1.5, 1.75, 2.0 x C, 1200 requests, one draw of gaps (seed 302) scaled; W2 linked; written 2026-11-09 22:34 by m8/main/sweep_arrivals.py
+arr_sweep/bgpt_w1_L1.5cW.npy: BurstGPT window 1, its first 25 min thinned to 0.9 x min(C, 2.87), compressed to C and scaled by 0.9 / 1.5 (mean 1.5 C): 3875 arrivals over 7.4 min; written 2026-11-09 22:53 by m8/main/w1_arrivals.py

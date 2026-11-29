@@ -1,0 +1,29 @@
+# LLaDA2.0-mini: the engine every compared algorithm runs on, on an RTX PRO 6000 (SM120) or a B200 (SM100).
+#   fluxserve launch --config configs/llada2.0-mini.yaml [flags]
+# A flag on the command line replaces the value below. The scheduler's plans and the request policy are each
+# algorithm's own and are not here: experiments/vllm/configs/flux_llada.sh adds them (ARM=fs, fcfs, ...), and
+# experiments/llada/README.md lists them.
+model: inclusionAI/LLaDA2.0-mini
+
+# decoding: the threshold decoder at 0.95 (the FS profiles in flux-scheduler/profiles/ were traced with it)
+parallel-decoding: threshold
+threshold: 0.95
+block-length: 32
+
+# the paged scheduler: R residents, B_f rows a forward, a plan's token budget, the window, the memory
+scheduler-policy: paged
+max-num-seqs: 1024
+max-forward-batch: 256
+max-scheduled-tokens: 8192
+max-model-len: 32768
+gpu-memory-utilization: 0.55
+
+# kernels
+attention-backend: fa4               # FA4 over the paged KV cache, a page per block
+kv-cache-dtype: fp8_e4m3             # the KV cache and every attention call in E4M3 (--kv-cache-dtype auto: BF16)
+fp8-attention-kernel: auto           # SM120: FA4 or FlashInfer's adapted FP8 kernel per forward, by the GPU's table; SM100: FA4
+moe-fp4: w4a4                        # NVFP4 experts: b12x on SM120, FlashInfer's CUTLASS MoE on SM100 (--moe-fp4 none: BF16)
+moe-tuned-configs: true              # the Triton MoE's tuned tiles (BF16 experts)
+use-decode-cuda-graph: true
+decode-fused-step: true              # a decode step's tokens, confidences and commits from one read of the logits
+decode-head-masked: true             # the vocabulary head on the masked positions only

@@ -1,0 +1,33 @@
+flux-kernel/python/flux_kernel/attention/sm120_fp8: FlashInfer's SM120 FP8 FMHA adapted to FluxServe's caches, vendored
+2026-11-02 from $FS/fi_sm120_overlay (its own git repository until then; identical files). License: Apache-2.0
+(LICENSE.flashinfer). The kernel file's helper section (lines 61-322 upstream) keeps an NVIDIA proprietary notice, as
+upstream FlashInfer's file does; user, 2026-11-02: "不用重写，不用管这个，flashinfer已经开源了，我们就能用" (used as it is).
+
+fi_sm120_fp8: FlashInfer's SM120 FP8 FMHA (cute-dsl-prims; PRs #4714, #6393) vendored as a standalone package, 2026-11-02
+(dp-scheduler dev_note 50; user: "先测量，如果可以就作为主实验之后的下一版引擎，并将改kernel让他支持滑动窗口和256页").
+Origin: https://github.com/flashinfer-ai/flashinfer, commit 1c8c8e6b966ed60aa17acb5ed1ad42beb8ee7aa3 (main, Mon Nov 2 18:07:17 2026 +0000).
+Files: flashinfer/cute_dsl/attention/fmha/sm120/fmha_prefill_fp8_tma.py (verbatim), compile.py (FlashInfer's JIT cache
+replaced by an in-process cache), paged.py (from flashinfer/attention/cute_dsl/sm120_fmha.py: sm120_fmha_fp8_paged_prefill,
+without flashinfer imports).
+License: Apache-2.0 (LICENSE.flashinfer); the kernel file's helper section keeps an NVIDIA proprietary notice, so this copy
+stays in our private tree and is not redistributed.
+Needs nvidia-cutlass-dsl >= 4.7.0 with cutlass.experimental (the container has 4.8.0).
+
+Our changes (fi_sm120_overlay's history, oldest first; dev_note 50 M2-M5):
+  94564e8 FlashInfer's SM120 FP8 FMHA vendored (flashinfer-ai/flashinfer 1c8c8e6): kernel verbatim, compile.py without FlashInfer's JIT cache, paged.py
+  8403ca3 NHD pools: (pages, Hkv, page, D) views of [pages, page, Hkv, D] caches; the TMA descriptors take the view's strides
+  4eabec8 256-token pages: a KV tile is one TMA box of kv_tile tokens at its offset within one page (pages longer than the tile)
+  ffa5506 sliding window (window_left): the first K/V tile raised to the window, tiles the left bound crosses masked per row in a third phase; no split KV with a window
+  205f08b per-row causality in one launch (per_row_causal + row_causal): causal paths compiled, a non-causal row drops the causal bound of the tile count and of the three masks
+  5104153 split KV for dLLM rows: FlashInfer's cost-model bounds, a graph-safe plan / run, the chunks merged by a Triton kernel
+  49144b4 split ranges on the device for a fixed chunk count (graph-safe), precompile of a server's variants, one compile path
+  beaf76b split ranges in one Triton launch (the torch version took about 8 launches, 6-10 us at one row)
+
+Since the vendoring (in this repository, 2026-11-04): causal rows' device split ranges keep FlashInfer's guard. The even
+split [c * t // n, (c + 1) * t // n) of 49144b4 / beaf76b (and plan_split for per-row launches) had dropped
+_paged_kv_split_bounds' cap at (kv - q) // tile, so a causal row whose queries straddle a tile boundary could get a
+chunk with no key its first queries see; the kernel then writes O = 0 * (1 / 0) = NaN with LSE -inf, and the merge's
+0 * NaN kept it (Nemotron's commit blocks straddling key 128 in split launches: the ND1 / NS1 hidden runaways).
+device_tile_ranges takes qo_indptr and the rows' causality (causal / row_causal) and caps a causal row's inner bounds at
+the tile of its first query; the merge gives a chunk of weight 0 nothing, whatever its O holds; plan_split guards every
+row of a per-row launch. The kernel file is unchanged.

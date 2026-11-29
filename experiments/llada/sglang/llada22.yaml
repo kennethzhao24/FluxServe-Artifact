@@ -1,0 +1,7 @@
+# LLaDA2.2-mini on SGLang's JointThresholdInDel decoder, as FluxServe's Levenshtein decoder runs it: blocks of 32 (the
+# checkpoint routes its experts per block of 32, and SGLang refuses another block size for it), threshold 0.5, editing
+# threshold 0.0, at most 16 steps after the block's last mask.
+block_size: 32
+threshold: 0.5
+edit_threshold: 0.0
+max_post_edit_steps: 16

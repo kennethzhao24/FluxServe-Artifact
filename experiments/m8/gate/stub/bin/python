@@ -1,0 +1,10 @@
+#!/bin/bash
+# Stand-in for the image's python when a lane script is run on the login node to see what it would launch
+# (m8/gate/submit_g1.sh): the server launch appends its arguments to $G1_STUB_OUT; a load client prints an empty
+# summary; a one-line computation (python -c) runs on the system's python3; any other script succeeds quietly.
+case "$*" in
+  *"fluxserve.cli.app"*) echo "$*" | sed 's/.*main()//' >> "${G1_STUB_OUT:?}" ;;
+  *online_client.py*) echo 'ONLINE SUMMARY {"throughput_rps": 1.0}' ;;
+  "-c "*) exec /usr/bin/python3 "$@" ;;
+  *) exit 0 ;;
+esac

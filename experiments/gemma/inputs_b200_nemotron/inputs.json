@@ -1,0 +1,88 @@
+{
+ "about": "Nemotron-Labs-Diffusion-14B on data-parallel B200s (configs/flux_nemotron_b200.sh, a server a GPU): each server's delta, prefill and context costs from one B200 (capacity.sbatch CAP=nemob200), each deployment's C and SLO reference from its own runs (dp_arm.sbatch ARM=cap); the one-server deployment's C is the one-B200 capacity run's",
+ "model": "nemotron",
+ "block_tokens": 32,
+ "prefill_cost": "0.020503,0.000636",
+ "prefill_cost_from": "chat (r2 0.9968)",
+ "context_cost": 0.03114,
+ "workloads": {
+  "chat": {
+   "delta_ms": 0.766,
+   "C_one_gpu": 3.078,
+   "mean_out_tokens_one_gpu": 624.8,
+   "prefill_cost": "0.020503,0.000636",
+   "prefill_r2": 0.9968,
+   "context_cost": 0.03614
+  },
+  "reasoning": {
+   "delta_ms": 0.741,
+   "C_one_gpu": 5.68,
+   "mean_out_tokens_one_gpu": 440.6,
+   "prefill_cost": "0.020004,0.000596",
+   "prefill_r2": 0.9968,
+   "context_cost": 0.03114
+  },
+  "mixed": {
+   "delta_ms": 0.728,
+   "C_one_gpu": 3.811,
+   "mean_out_tokens_one_gpu": 581.2,
+   "prefill_cost": "0.019284,0.000616",
+   "prefill_r2": 0.9967,
+   "context_cost": 0.02923
+  }
+ },
+ "deployments": {
+  "dp1": {
+   "requests": 1200,
+   "C": {
+    "chat": 3.078,
+    "reasoning": 5.68,
+    "mixed": 3.811
+   },
+   "C_from": "cap1 (one B200's burst of 1,000)"
+  },
+  "dp2": {
+   "requests": 2400,
+   "C": {
+    "chat": 6.109,
+    "reasoning": 11.26,
+    "mixed": 7.762
+   },
+   "burst": {
+    "chat": {
+     "capacity_rps": 6.109,
+     "requests": 2000,
+     "t90_s": 294.7,
+     "makespan_s": 336.7,
+     "mean_out_tokens": 665.8
+    },
+    "reasoning": {
+     "capacity_rps": 11.26,
+     "requests": 2000,
+     "t90_s": 159.9,
+     "makespan_s": 177.0,
+     "mean_out_tokens": 445.4
+    },
+    "mixed": {
+     "capacity_rps": 7.762,
+     "requests": 2000,
+     "t90_s": 231.9,
+     "makespan_s": 265.5,
+     "mean_out_tokens": 566.9
+    }
+   },
+   "slo_ref_s_per_block": 0.126669,
+   "slo_ref_from": "experiments/gemma/outputs/dp2_mixed_cap_52288366/light.jsonl: median of 270 measured of 300"
+  }
+ },
+ "sources": {
+  "cap1": {
+   "chat": "/blue/juwang.ucf/yo493393.ucf/fluxserve_snapshots/b200nemo_dp_20261121/experiments/vllm/outputs/capacity_nemob200_52288363",
+   "reasoning": "/blue/juwang.ucf/yo493393.ucf/fluxserve_snapshots/b200nemo_dp_20261121/experiments/vllm/outputs/capacity_nemob200_52288364",
+   "mixed": "/blue/juwang.ucf/yo493393.ucf/fluxserve_snapshots/b200nemo_dp_20261121/experiments/vllm/outputs/capacity_nemob200_52288365"
+  },
+  "capdp": {
+   "2": "/blue/juwang.ucf/yo493393.ucf/fluxserve_snapshots/b200nemo_dp_20261121/experiments/gemma/outputs/dp2_mixed_cap_52288366"
+  }
+ }
+}

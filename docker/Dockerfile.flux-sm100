@@ -1,0 +1,134 @@
+ARG CUDA_VERSION=13.0.1
+FROM nvidia/cuda:${CUDA_VERSION}-cudnn-devel-ubuntu24.04
+
+LABEL org.opencontainers.image.authors="Youpeng Zhao" \
+      org.opencontainers.image.description="FluxServe image for Blackwell SM100"
+
+ARG TARGETARCH
+ARG MAX_JOBS=64
+ARG CUDA_ARCH_LIST=10.0a
+ARG TORCH_VERSION=2.11.0
+ARG TORCHVISION_VERSION=0.26.0
+ARG TORCHAUDIO_VERSION=2.11.0
+ARG TORCHAO_VERSION=0.17.0
+ARG TRANSFORMERS_VERSION=5.6.0
+ARG CUTLASS_DSL_VERSION=4.8.0
+ARG FLASHINFER_COMMIT=a7d243e0b25697b021cc9366f1326d7b5013287b
+ARG FLASH_ATTN_COMMIT=2dc319e81f752f6f223295f0a515824a9b08f62f
+
+SHELL ["/bin/bash", "-euxo", "pipefail", "-c"]
+ENV DEBIAN_FRONTEND=noninteractive \
+    CUDA_HOME=/usr/local/cuda \
+    TORCH_CUDA_ARCH_LIST=${CUDA_ARCH_LIST} \
+    MAX_JOBS=${MAX_JOBS} \
+    BUILD_NVEP=0 \
+    FLASHINFER_BUILD_NO_PIP=1 \
+    FLASHINFER_WORKSPACE_BASE=/tmp \
+    LD_LIBRARY_PATH=/usr/local/cuda/lib64:/usr/local/nvidia/lib:/usr/local/nvidia/lib64 \
+    VIRTUAL_ENV=/opt/venv
+ENV PATH="/opt/venv/bin:${PATH}:/usr/local/cuda/nvvm/bin"
+
+# Python, native build dependencies, and basic development tools.
+RUN test "${TARGETARCH}" = amd64
+RUN --mount=type=cache,target=/var/cache/apt,sharing=locked \
+    apt-get update \
+    && apt-get install -y --no-install-recommends \
+        python3.12-full python3.12-dev python3.12-venv \
+        build-essential cmake ninja-build pkg-config git git-lfs ccache \
+        ca-certificates curl wget locales unzip patchelf \
+        libnuma-dev libibverbs-dev libopenmpi-dev libssl-dev \
+        rdma-core ibverbs-providers infiniband-diags \
+        vim tmux htop gdb rsync \
+    && locale-gen en_US.UTF-8 \
+    && rm -rf /var/lib/apt/lists/*
+ENV LANG=en_US.UTF-8 LANGUAGE=en_US:en LC_ALL=en_US.UTF-8
+
+# Isolate pip and all Python packages from Ubuntu's apt-managed installation.
+# PATH selects this environment for python, python3, pip, and console scripts.
+RUN /usr/bin/python3.12 -m venv /opt/venv
+
+# Install PyTorch from the cu130 index, then protect it during later installs.
+RUN --mount=type=cache,target=/root/.cache/pip \
+    python3 -m pip install --upgrade pip 'setuptools<82' 'wheel==0.48.0' 'packaging==26.2' \
+    && python3 -m pip install 'cuda-python==13.2.0' 'cuda-pathfinder==1.5.4' \
+        'numpy==2.3.5' 'pillow==12.2.0' 'filelock==3.29.0' 'fsspec==2026.2.0' \
+        'networkx==3.6.1' 'markupsafe==3.0.3' 'typing-extensions==4.15.0' \
+    && mkdir -p /opt/flux-sm100 \
+    && python3 -m pip freeze > /opt/flux-sm100/constraints.txt \
+    && python3 -m pip install --index-url https://download.pytorch.org/whl/cu130 \
+        -c /opt/flux-sm100/constraints.txt \
+        "torch==${TORCH_VERSION}+cu130" \
+        "torchvision==${TORCHVISION_VERSION}+cu130" \
+        "torchaudio==${TORCHAUDIO_VERSION}+cu130" \
+        "torchao==${TORCHAO_VERSION}+cu130" \
+        'triton==3.6.0' \
+    && python3 -m pip freeze > /opt/flux-sm100/constraints.txt
+
+# Pin the attention stack, the serving stack and the dev tools to pyproject.toml's sm100 and dev extras.
+# The FlashInfer requirements are installed here because FlashInfer itself is installed without dependencies.
+RUN --mount=type=cache,target=/root/.cache/pip \
+    python3 -m pip install -c /opt/flux-sm100/constraints.txt \
+        "nvidia-cutlass-dsl[cu13]==${CUTLASS_DSL_VERSION}" \
+        'apache-tvm-ffi==0.1.14.post1' \
+        'quack-kernels==0.6.5' 'torch-c-dlpack-ext==0.1.5' \
+        'cuda-tile==1.3.0' 'nvidia-cudnn-frontend==1.24.0' 'nvidia-ml-py==13.595.45' \
+        'ninja==1.13.0' 'click==8.4.1' 'einops==0.8.2' 'requests==2.34.2' 'tabulate==0.10.0' \
+        "transformers==${TRANSFORMERS_VERSION}" \
+        'tokenizers==0.22.2' 'safetensors==0.7.0' 'huggingface-hub==1.16.1' \
+        'pyyaml==6.0.1' 'fastapi==0.136.1' 'uvicorn==0.47.0' \
+        'aiohttp==3.13.5' 'setproctitle==1.3.7' 'tqdm==4.67.3' \
+        'pytest==9.1.1' 'pytest-xdist==3.8.0' 'ruff==0.16.10' \
+        'scipy==1.18.1' 'pandas==3.0.6' 'matplotlib==3.11.2' \
+        'scikit-build-core==1.1.1' 'nanobind==3.1.0' \
+    && python3 -m pip freeze > /opt/flux-sm100/constraints.txt
+
+# FA4 from the flash-attn-dllm fork (DiffusionGemma's head_dim 256 local windows, 128-wide-rope MLA), editable.
+WORKDIR /fa4-workspace
+RUN git clone https://github.com/FLX-OSS/flash-attn-dllm.git flash-attn-dllm \
+    && cd flash-attn-dllm \
+    && git checkout --detach "${FLASH_ATTN_COMMIT}" \
+    && git submodule update --init --recursive
+RUN --mount=type=cache,target=/root/.cache/pip \
+    python3 -m pip install -c /opt/flux-sm100/constraints.txt \
+        -e './flash-attn-dllm/flash_attn/cute[cu13]' \
+    && python3 -m pip freeze > /opt/flux-sm100/constraints.txt
+
+# Custom FlashInfer fork, without its dependencies: its metadata declares newer cutlass-dsl, cuda-tile and
+# cudnn-frontend than this stack runs.
+WORKDIR /flashinfer-dllm-workspace
+RUN git clone https://github.com/FLX-OSS/flashinfer-dllm.git flashinfer-dllm \
+    && cd flashinfer-dllm \
+    && git checkout --detach "${FLASHINFER_COMMIT}" \
+    && git submodule update --init --recursive
+RUN --mount=type=cache,target=/root/.cache/pip \
+    python3 -m pip install --no-deps ./flashinfer-dllm
+
+# CUDA wheels FlashInfer builds with, without dependencies: their NCCL and nvJitLink conflict with torch's pins.
+RUN --mount=type=cache,target=/root/.cache/pip \
+    python3 -m pip install --no-deps \
+        'nvidia-nccl-cu13==2.31.2' 'nvidia-nvjitlink==13.3.33' \
+        'nvidia-cuda-nvcc==13.3.73' 'nvidia-cuda-crt==13.3.73' \
+        'nvidia-cuda-tileiras==13.3.36' 'nvidia-nvvm==13.3.73' \
+    && python3 -m pip freeze > /opt/flux-sm100/constraints.txt
+
+# FlashInfer's JIT modules the SM100 engines load, built here so that a new container's first server does not compile
+# them (about 20 minutes on 20 cores): the CUTLASS MoE (fused_moe_100: --moe-fp4-backend cutlass, --moe-bf16-backend
+# cutlass), its NVFP4 quantization (fp4_quantization_100) and the MoE runner's helpers (trtllm_utils). No GPU is
+# needed: FLASHINFER_CUDA_ARCH_LIST gives the target, the same (10, "0a") a B200 is detected as, so the modules land
+# where a server looks for them ($FLASHINFER_WORKSPACE_BASE/.cache/flashinfer/<version>/100a/cached_ops) with the flags
+# it would build them with. build(), not build_and_load(): loading needs the driver, which a build has not. The
+# objects stay (about 180 MB): a server runs ninja on every load, and ninja rebuilds whatever is missing.
+RUN FLASHINFER_CUDA_ARCH_LIST="10.0a" python3 -c "\
+from flashinfer.jit.fused_moe import gen_cutlass_fused_moe_sm100_module; \
+from flashinfer.quantization.fp4_quantization import gen_fp4_quantization_sm100_module; \
+from flashinfer.jit.tllm_utils import gen_trtllm_utils_module; \
+[spec.build() for spec in (gen_cutlass_fused_moe_sm100_module(), gen_fp4_quantization_sm100_module(), \
+                           gen_trtllm_utils_module())]" \
+    && ls /tmp/.cache/flashinfer/*/100a/cached_ops/fused_moe_100/fused_moe_100.so \
+          /tmp/.cache/flashinfer/*/100a/cached_ops/fp4_quantization_100/fp4_quantization_100.so \
+          /tmp/.cache/flashinfer/*/100a/cached_ops/trtllm_utils/trtllm_utils.so
+
+LABEL ai.fluxserve.flashinfer.commit="${FLASHINFER_COMMIT}" \
+      ai.fluxserve.flash-attn.commit="${FLASH_ATTN_COMMIT}"
+WORKDIR /
+CMD ["/bin/bash", "--login"]

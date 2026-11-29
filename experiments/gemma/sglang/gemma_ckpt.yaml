@@ -1,0 +1,13 @@
+# Diffusion-Gemma 26B-A4B on SGLang's Gemma4Renoise decoder with the checkpoint's generation_config.json (snapshot
+# f7f5b7f5), the values FluxServe's engine reads: 48 steps, entropy bound 0.1, temperatures 0.4 -> 0.8, confidence
+# threshold 0.005, stability 1. Not SG1b's decoding (gemma.yaml); CONFIG=gemma_ckpt.yaml selects it.
+max_denoising_steps: 48
+seed: 1234
+sampler_config:
+  entropy_bound: 0.1
+temperature_schedule:
+  t_min: 0.4
+  t_max: 0.8
+stopping_config:
+  confidence_threshold: 0.005
+  stability_threshold: 1

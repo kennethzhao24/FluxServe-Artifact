@@ -1,0 +1,18 @@
+# Diffusion-Gemma 26B-A4B on SGLang's Gemma4Renoise decoder: the decoding of SG1b and of
+# test/benchmark/sglang/configs/gemma_config.yaml, value for value. It differs from the checkpoint's
+# generation_config.json (t_min 0.4, t_max 0.8, confidence_threshold 0.005), which FluxServe reads: gemma_ckpt.yaml.
+# Number of reverse denoising steps per canvas (256 positions).
+max_denoising_steps: 48
+# One fixed renoise seed for every request (requests may not carry their own seed: Gemma4Renoise answers HTTP 400).
+seed: 1234
+sampler_config:
+  # Accept the lowest-entropy canvas positions within this bound each step (the rest are re-noised).
+  entropy_bound: 0.1
+# Linear temperature schedule over the denoising steps.
+temperature_schedule:
+  t_min: 0.1
+  t_max: 1
+# Stop a canvas early once it is stable and confident.
+stopping_config:
+  confidence_threshold: 0.1
+  stability_threshold: 1

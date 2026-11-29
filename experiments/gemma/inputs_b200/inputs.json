@@ -1,0 +1,111 @@
+{
+ "about": "Diffusion-Gemma on data-parallel B200s (configs/flux_gemma_b200.sh, a server a GPU): each server's delta, prefill and context costs from one B200 (capacity.sbatch CAP=gemmab200), each deployment's C and SLO reference from its own runs (dp_arm.sbatch ARM=cap)",
+ "prefill_cost": "0.008026,0.000105",
+ "prefill_cost_from": "reasoning (r2 0.9984)",
+ "context_cost": 0.04959,
+ "workloads": {
+  "chat": {
+   "delta_ms": 2.774,
+   "C_one_gpu": 8.908,
+   "mean_out_tokens_one_gpu": 415.4,
+   "prefill_cost": "0.007133,0.000225",
+   "prefill_r2": 0.8683,
+   "context_cost": 0.04802
+  },
+  "reasoning": {
+   "delta_ms": 2.806,
+   "C_one_gpu": 15.658,
+   "mean_out_tokens_one_gpu": 340.0,
+   "prefill_cost": "0.008026,0.000105",
+   "prefill_r2": 0.9984,
+   "context_cost": 0.04993
+  },
+  "mixed": {
+   "delta_ms": 2.751,
+   "C_one_gpu": 10.531,
+   "mean_out_tokens_one_gpu": 403.5,
+   "prefill_cost": "0.007968,0.000106",
+   "prefill_r2": 0.9981,
+   "context_cost": 0.04959
+  }
+ },
+ "deployments": {
+  "dp2": {
+   "requests": 2400,
+   "C": {
+    "chat": 17.652,
+    "reasoning": 32.565,
+    "mixed": 22.043
+   },
+   "burst": {
+    "chat": {
+     "capacity_rps": 17.652,
+     "requests": 2000,
+     "t90_s": 102.0,
+     "makespan_s": 114.3,
+     "mean_out_tokens": 430.0
+    },
+    "reasoning": {
+     "capacity_rps": 32.565,
+     "requests": 2000,
+     "t90_s": 55.3,
+     "makespan_s": 61.1,
+     "mean_out_tokens": 346.6
+    },
+    "mixed": {
+     "capacity_rps": 22.043,
+     "requests": 2000,
+     "t90_s": 81.7,
+     "makespan_s": 90.0,
+     "mean_out_tokens": 388.1
+    }
+   },
+   "slo_ref_s_per_block": 0.11498,
+   "slo_ref_from": "../b200dp_inputs2_20261121/experiments/gemma/outputs/dp2_mixed_cap_52169430/light.jsonl: median of 270 measured of 300"
+  },
+  "dp4": {
+   "requests": 4000,
+   "C": {
+    "chat": 34.156,
+    "reasoning": 64.282,
+    "mixed": 43.081
+   },
+   "burst": {
+    "chat": {
+     "capacity_rps": 34.156,
+     "requests": 4000,
+     "t90_s": 105.4,
+     "makespan_s": 120.7,
+     "mean_out_tokens": 431.5
+    },
+    "reasoning": {
+     "capacity_rps": 64.282,
+     "requests": 4000,
+     "t90_s": 56.0,
+     "makespan_s": 62.9,
+     "mean_out_tokens": 342.8
+    },
+    "mixed": {
+     "capacity_rps": 43.081,
+     "requests": 4000,
+     "t90_s": 83.6,
+     "makespan_s": 94.2,
+     "mean_out_tokens": 385.9
+    }
+   },
+   "slo_ref_s_per_block": 0.11505,
+   "slo_ref_from": "../b200dp_inputs2_20261121/experiments/gemma/outputs/dp4_mixed_cap_52169431/light.jsonl: median of 270 measured of 300"
+  }
+ },
+ "sources": {
+  "cap1": {
+   "chat": "/blue/juwang.ucf/yo493393.ucf/fluxserve_snapshots/b200dp_inputs_20261121/experiments/vllm/outputs/capacity_gemmab200_52167804",
+   "reasoning": "/blue/juwang.ucf/yo493393.ucf/fluxserve_snapshots/b200dp_inputs_20261121/experiments/vllm/outputs/capacity_gemmab200_52167805",
+   "mixed": "/blue/juwang.ucf/yo493393.ucf/fluxserve_snapshots/b200dp_inputs_20261121/experiments/vllm/outputs/capacity_gemmab200_52167806"
+  },
+  "capdp": {
+   "2": "/blue/juwang.ucf/yo493393.ucf/fluxserve_snapshots/b200dp_inputs2_20261121/experiments/gemma/outputs/dp2_mixed_cap_52169430",
+   "4": "/blue/juwang.ucf/yo493393.ucf/fluxserve_snapshots/b200dp_inputs2_20261121/experiments/gemma/outputs/dp4_mixed_cap_52169431"
+  }
+ }
+}
